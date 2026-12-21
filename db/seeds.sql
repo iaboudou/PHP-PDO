@@ -93,8 +93,3 @@ insert into paiement (
     (16, '2026-12-10', 140000, 'especes'),
     (17, '2026-12-12', 100000, 'especes'),
     (19, '2026-12-01', 200000, 'virement');
-
-
--- doois être refusé
-insert into vehicule (immatriculation, marque, modele, prix_jour_centimes)
-values ('48213-A-6', 'Dacia', 'Logan', 25000);
