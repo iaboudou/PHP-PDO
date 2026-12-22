@@ -1,0 +1,33 @@
+.links {
+  display: flex;
+  gap: 20px;
+}
+
+.client-form {
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+  gap: 0.5rem;
+}
+
+th,
+td {
+  border: 1px solid gray;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+main {
+  display: flex;
+  gap: 2rem;
+}
+
+.title {
+  background-color: rgb(183, 178, 250);
+}
+
+.links a {
+  border: 1px solid gray;
+  padding: 4px 10px;
+  color: black;
+}

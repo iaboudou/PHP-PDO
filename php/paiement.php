@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="css.css">
+</head>
+
+<body>
+    <header>
+        <h1> paiement: </h1>
+        <div class="links">
+            <a href="clients.php">clients</a>
+            <a href="vehicules.php">vehicules</a>
+            <a href="reservations.php">reservations</a>
+            <a href="entretien.php">entretien</a>
+        </div>
+    </header>
+</body>
+
+</html>

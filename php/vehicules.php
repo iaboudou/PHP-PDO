@@ -1,4 +1,20 @@
-<h1>Page vehicule</h1>
-<a href="clients.php">go to client</a>
-<a href="reservations.php">go to reservations</a>
-<a href="reservation.php"> go to reservation</a>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="css.css">
+</head>
+
+<body>
+    <header>
+        <h1> vehicules: </h1>
+        <div class="links">
+            <a href="clients.php">clients</a>
+            <a href="reservations.php">reservations</a>
+            <a href="entretien.php">entretien</a>
+            <a href="paiement.php">paiement</a>
+        </div>
+    </header>
+</body>
+
+</html>
