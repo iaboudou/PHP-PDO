@@ -14,6 +14,7 @@
         <h1> vehicules: </h1>
         <div class="links">
             <a href="clients.php">clients</a>
+            <a href="vehicules.php">vehicules</a>
             <a href="reservations.php">reservations</a>
             <a href="entretien.php">entretien</a>
             <a href="paiement.php">paiement</a>
@@ -70,6 +71,112 @@
             } catch (PDOException $e) {
                 error_log($e);
                 echo "<div class='error-message'> 500 internal server </div>";
+            }
+            ?>
+        </form>
+
+        <!-- update vehicule -->
+        <form method="POST">
+            <div class="title">UPDATE</div>
+            <section class="client-form">
+                <label for="column">column name:</label>
+                <input name="column" id="column">
+
+                <label for="id_row">id:</label>
+                <input name="id_row" id="id_row">
+
+                <label for="new-value">new value:</label>
+                <input name="new-value" id="new-value">
+
+                <button type="submit" name="update-vehicule">update</button>
+            </section>
+            <?php
+            try {
+                if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["update-vehicule"])) {
+
+                    $column_name = trim($_POST["column"]);
+                    $id = trim($_POST["id_row"]);
+                    $new_value = trim($_POST["new-value"]);
+
+                    if (emptyFeildExists([$column_name, $id, $new_value])) {
+                        echo "<div class='error-message'>all feilds are required</div>";
+                    } else if (!validVehiculeColumn($column_name)) {
+                        echo "<div class='error-message'>column name not valid</div>";
+                    } else if (!ctype_digit($id)) {
+                        echo "<div class='error-message'>id not a valid number</div>";
+                    } else if (!existsVehicule($id)) {
+                        echo "<div class='error-message'>vehicule not exists! please check an existing vehicule id</div>";
+                    } else {
+                        switch ($column_name) {
+                            case "immatriculation":
+                                if (!isImmatriculationValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (immatriculation)</div>";
+                                } else if (vehiculeExistsByImmatriculation($new_value)) {
+                                    echo "<div class='error-message'>immatriculation already exists</div>";
+                                } else {
+                                    updateImmatriculation($id, $new_value);
+                                }
+                                break;
+                            case "marque":
+                                if (!isNomValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (marque)</div>";
+                                } else {
+                                    updateMarque($id, $new_value);
+                                }
+                                break;
+                            case "modele":
+                                if (!isNomValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (modele)</div>";
+                                } else {
+                                    updateModele($id, $new_value);
+                                }
+                                break;
+                            case "prix_jour_centimes":
+                                if (!isPrixJourValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (prix_jour_centimes)</div>";
+                                } else {
+                                    updatePrixJour($id, $new_value);
+                                }
+                                break;
+                        }
+                    }
+                }
+            } catch (PDOException $e) {
+                error_log("update error: $e");
+                echo "<div class='error-message'>500 internal server error</div>";
+            }
+            ?>
+        </form>
+
+        <!-- delete vehicule -->
+        <form method="POST">
+            <div class="title">DELETE</div>
+            <section class="client-form">
+                <label for="delete_id">id:</label>
+                <input name="delete_id" id="delete_id">
+
+                <button type="submit" name="delete-vehicule">delete</button>
+            </section>
+            <?php
+            try {
+                if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["delete-vehicule"])) {
+                    $id = trim($_POST["delete_id"]);
+
+                    if (emptyFeildExists([$id])) {
+                        echo "<div class='error-message'>id is required</div>";
+                    } else if (!ctype_digit($id)) {
+                        echo "<div class='error-message'>id not a valid number</div>";
+                    } else if (!existsVehicule($id)) {
+                        echo "<div class='error-message'>vehicule not exists</div>";
+                    } else if (vehiculeHasReservations($id)) {
+                        echo "<div class='error-message'>vehicule has reservations, can't delete</div>";
+                    } else {
+                        deleteVehicule($id);
+                    }
+                }
+            } catch (PDOException $e) {
+                error_log("delete error: $e");
+                echo "<div class='error-message'>500 internal server error</div>";
             }
             ?>
         </form>

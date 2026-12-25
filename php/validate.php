@@ -139,7 +139,7 @@ function vehiculeExistsByImmatriculation(string $immatriculation)
 {
 
     $PDOStatement = db()->prepare("select 1 from vehicule where immatriculation=?");
-    $PDOStatement->execute([$immatriculation]);
+    $PDOStatement->execute([strtoupper($immatriculation)]);
 
     $val = $PDOStatement->fetch();
 
@@ -150,4 +150,64 @@ function insertVehicule(string $immatriculation, string $marque, string $modele,
 {
     $PDOStatement = db()->prepare("insert into vehicule (immatriculation, marque, modele, prix_jour_centimes) values (?, ?, ?, ?)");
     $PDOStatement->execute([strtoupper($immatriculation), $marque, $modele, $prix]);
+}
+
+function validVehiculeColumn(string $column_name)
+{
+    return in_array($column_name, ["immatriculation", "marque", "modele", "prix_jour_centimes"]);
+}
+
+function existsVehicule(string $id)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("select 1 from vehicule where id=?");
+    $PDOStatement->execute([$id_num]);
+    $val = $PDOStatement->fetch();
+
+    return !$val ? false : true;
+}
+
+function updateImmatriculation(string $id, string $new_value)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("update vehicule set immatriculation=? where id=?");
+    $PDOStatement->execute([strtoupper($new_value), $id_num]);
+}
+
+function updateMarque(string $id, string $new_value)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("update vehicule set marque=? where id=?");
+    $PDOStatement->execute([$new_value, $id_num]);
+}
+
+function updateModele(string $id, string $new_value)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("update vehicule set modele=? where id=?");
+    $PDOStatement->execute([$new_value, $id_num]);
+}
+
+function updatePrixJour(string $id, string $new_value)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("update vehicule set prix_jour_centimes=? where id=?");
+    $PDOStatement->execute([$new_value, $id_num]);
+}
+
+
+function vehiculeHasReservations(string $id)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("select 1 from  reservation where vehicule_id=?");
+    $PDOStatement->execute([$id_num]);
+    $val = $PDOStatement->fetch();
+    return !$val ? false : true;
+}
+
+function deleteVehicule(string $id)
+{
+    $id_num = (int) $id;
+    $PDOStatement = db()->prepare("delete from vehicule where id=?");
+    $PDOStatement->execute([$id_num]);
 }
