@@ -40,7 +40,7 @@
             </section>
             <?php
 
-            require "validate.php";
+            require "functions.php";
 
             try {
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["add-new-client"])) {

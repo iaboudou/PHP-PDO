@@ -1,7 +1,6 @@
 <?php
 
 // global  ----------------------------------------------
-
 function db(): PDO
 {
     $pdo = new PDO("pgsql:host=postgres;port=5432;dbname=ilyassdb", "postgres", "ilyassdb", [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -117,9 +116,6 @@ function clientHasReservations(int $idClient): bool
 
 
 //  vehicule -------------------------------
-
-
-
 function isImmatriculationValid(string $immatriculation)
 {
     return preg_match("/^[0-9]+-[a-zA-Z]+-[0-9]+$/", $immatriculation) == 1;
@@ -211,3 +207,6 @@ function deleteVehicule(string $id)
     $PDOStatement = db()->prepare("delete from vehicule where id=?");
     $PDOStatement->execute([$id_num]);
 }
+
+
+// reservation ------------------------------
