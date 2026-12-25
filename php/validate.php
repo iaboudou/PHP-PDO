@@ -114,3 +114,40 @@ function clientHasReservations(int $idClient): bool
 
     return $val == false ? false : true;
 }
+
+
+//  vehicule -------------------------------
+
+
+
+function isImmatriculationValid(string $immatriculation)
+{
+    return preg_match("/^[0-9]+-[a-zA-Z]+-[0-9]+$/", $immatriculation) == 1;
+}
+
+function isPrixJourValid(string $prix)
+{
+    if (!ctype_digit($prix)) {
+        return false;
+    }
+    $num = (int) $prix;
+    return $num >= 20000 && $num <= 80000;
+}
+
+
+function vehiculeExistsByImmatriculation(string $immatriculation)
+{
+
+    $PDOStatement = db()->prepare("select 1 from vehicule where immatriculation=?");
+    $PDOStatement->execute([$immatriculation]);
+
+    $val = $PDOStatement->fetch();
+
+    return !$val ? false : true;
+}
+
+function insertVehicule(string $immatriculation, string $marque, string $modele, string $prix)
+{
+    $PDOStatement = db()->prepare("insert into vehicule (immatriculation, marque, modele, prix_jour_centimes) values (?, ?, ?, ?)");
+    $PDOStatement->execute([strtoupper($immatriculation), $marque, $modele, $prix]);
+}

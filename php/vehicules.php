@@ -5,6 +5,10 @@
     <link rel="stylesheet" href="css.css">
 </head>
 
+<script>
+    history.replaceState(null, "", location.href);
+</script>
+
 <body>
     <header>
         <h1> vehicules: </h1>
@@ -38,22 +42,34 @@
             </section>
 
             <?php
-            $pdo = new PDO("pgsql:host=postgres;port=5432;dbname=ilyassdb", "postgres", "ilyassdb");
+            require "validate.php";
+
             try {
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["add-new-vehicule"])) {
-                    if ($_POST["immatriculation"] != "" && $_POST["marque"] != "" && $_POST["modele"] != "" && $_POST["prix_jour_centimes"] != "") {
-                        $immatriculation = $_POST["immatriculation"];
+                    $immatriculation = trim($_POST["immatriculation"]);
+                    $marque = trim($_POST["marque"]);
+                    $modele = trim($_POST["modele"]);
+                    $prix = trim($_POST["prix_jour_centimes"]);
 
-                        $PDOStatement = $pdo->prepare("select 1 from vehicule where immatriculation=?");
-                        $PDOStatement->execute([$immatriculation]);
-                        $selected = $PDOStatement->fetch(PDO::FETCH_ASSOC);
-                        if ($selected == 0) {
-                            $pdo->prepare("insert into vehicule (immatriculation, marque, modele, prix_jour_centimes) values (?, ?, ?, ?)")->execute([$immatriculation, $_POST["marque"], $_POST["modele"], $_POST["prix_jour_centimes"]]);
-                        }
+                    if (emptyFeildExists([$immatriculation, $marque, $modele, $prix])) {
+                        echo "<div class='error-message'>all feilds are required</div>";
+                    } else if (!isImmatriculationValid($immatriculation)) {
+                        echo "<div class='error-message'>immatriculation not valid</div>";
+                    } else if (!isNomValid($marque)) {
+                        echo "<div class='error-message'>marque not valid</div>";
+                    } else if (!isNomValid($modele)) {
+                        echo "<div class='error-message'>modele not valid</div>";
+                    } else if (!isPrixJourValid($prix)) {
+                        echo "<div class='error-message'>prix jour not valid</div>";
+                    } else if (vehiculeExistsByImmatriculation($immatriculation)) {
+                        echo "<div class='error-message'>vehicule already exists</div>";
+                    } else {
+                        insertVehicule($immatriculation, $marque, $modele, $prix);
                     }
                 }
             } catch (PDOException $e) {
                 error_log($e);
+                echo "<div class='error-message'> 500 internal server </div>";
             }
             ?>
         </form>
@@ -70,14 +86,14 @@
             <?php
 
             try {
-                $selected = $pdo->query("select * from vehicule order by id desc");
+                $selected = db()->query("select * from vehicule order by id desc");
                 if ($selected->rowCount() != 0) {
-                    while ($veh = $selected->fetch(PDO::FETCH_ASSOC)) {
+                    while ($veh = $selected->fetch()) {
                         echo "<tr>";
                         echo "<td>$veh[id]</td>";
-                        echo "<td>$veh[immatriculation]</td>";
-                        echo "<td>$veh[marque]</td>";
-                        echo "<td>$veh[modele]</td>";
+                        echo "<td>" . htmlspecialchars($veh["immatriculation"]) . "</td>";
+                        echo "<td>" . htmlspecialchars($veh["marque"]) . "</td>";
+                        echo "<td>" . htmlspecialchars($veh["modele"]) . "</td>";
                         echo "<td>$veh[prix_jour_centimes]</td>";
                         echo "</tr>";
                     }

@@ -41,8 +41,6 @@
 
             require "validate.php";
 
-            $pdo = new PDO("pgsql:host=postgres;port=5432;dbname=ilyassdb", "postgres", "ilyassdb");
-
             try {
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["add-new-client"])) {
                     $nom = $_POST['nom'];
@@ -179,8 +177,8 @@
             <?php
 
             try {
-                $data = $pdo->query("select * from client order by id desc;");
-                while ($clt = $data->fetch(PDO::FETCH_ASSOC)) {
+                $data = db()->query("select * from client order by id desc;");
+                while ($clt = $data->fetch()) {
                     echo "<tr>";
                     echo "<td>" . ($clt['id'] ?? '-') . "</td>";
                     echo "<td>" . htmlspecialchars($clt['nom'] ?? '-') . "</td>";
