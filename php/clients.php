@@ -5,6 +5,10 @@
     <link rel="stylesheet" href="css.css">
 </head>
 
+<script>
+    history.replaceState(null, "", location.href);
+</script>
+
 <body>
     <header>
         <h1> clients: </h1>
@@ -34,25 +38,34 @@
                 <button type="submit" name="add-new-client">add</button>
             </section>
             <?php
+
+            require "validate.php";
+
             $pdo = new PDO("pgsql:host=postgres;port=5432;dbname=ilyassdb", "postgres", "ilyassdb");
 
             try {
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["add-new-client"])) {
-                    $nom = htmlspecialchars($_POST['nom']);
-                    $prenom = htmlspecialchars($_POST['prenom']);
+                    $nom = $_POST['nom'];
+                    $prenom = $_POST['prenom'];
                     $tel = $_POST["telephone"];
 
-                    if ($nom != "" && $prenom != "" && $tel != "") {
-                        $selected = $pdo->prepare("select 1 from client where telephone = ?");
-                        $selected->execute([$tel]);
-
-                        if ($selected->rowCount() == 0) {
-                            $pdo->prepare("insert into client (nom, prenom, telephone) values (?, ?, ?)")->execute([$nom, $prenom, $tel]);
-                        }
+                    if (emptyFeildExists([$nom, $prenom, $tel])) {
+                        echo "<div class='error-message'>empty fields are invalid</div>";
+                    } else if (!isNomValid($nom)) {
+                        echo "<div class='error-message'>nom not valid</div>";
+                    } else if (!isNomValid($prenom)) {
+                        echo "<div class='error-message'>prenom not valid</div>";
+                    } else if (!isTelephoneValid($tel)) {
+                        echo "<div class='error-message'>telephone not valid</div>";
+                    } else if (clientExistsByTelephone($tel)) {
+                        echo "<div class='error-message'>client already exists</div>";
+                    } else {
+                        insertClinet($nom, $prenom, $tel);
                     }
                 }
             } catch (PDOException $e) {
                 error_log("add error: $e");
+                echo "<div>500 internal server error ...</div>";
             }
             ?>
         </form>
@@ -75,25 +88,51 @@
             <?php
             try {
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["update-client"])) {
-                    $column_name = $_POST["column"];
-                    $id = $_POST["id_row"];
-                    $new_value = $_POST["new-value"];
-                    if ($new_value != "") {
-                        if (in_array($column_name, ["nom", "prenom", "telephone"])) {
 
-                            $number = intval($id);
-                            $PDOStatement = $pdo->query("select 1 from client where id=$number");
+                    $column_name = trim($_POST["column"]);
+                    $id = trim($_POST["id_row"]);
+                    $new_value = trim($_POST["new-value"]);
 
-                            $val = $PDOStatement->fetch(PDO::FETCH_ASSOC);
 
-                            if ($val !== false) {
-                                $pdo->prepare("update client set $column_name=? where id=?")->execute([$new_value, $id]);
-                            }
+                    if (emptyFeildExists([$column_name, $id, $new_value])) {
+                        echo "<div class='error-message'>all feilds are required</div>";
+                    } else if (!validClientColumn($column_name)) {
+                        echo "<div class='error-message'>column name not valid</div>";
+                    } else if (!ctype_digit($id)) {
+                        echo "<div class='error-message'> id not a valid number</div>";
+                    } else if (!existsClient($id)) {
+                        echo "<div class='error-message'>client not exists! please check an existing client id</div>";
+                    } else {
+                        switch ($column_name) {
+                            case "nom":
+                                if (!isNomValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (nom)</div>";
+                                } else {
+                                    updateName($id, $new_value);
+                                }
+                                break;
+                            case "prenom":
+                                if (!isNomValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (prenom)</div>";
+                                } else {
+                                    updatePrenom($id, $new_value);
+                                }
+                                break;
+                            case "telephone":
+                                if (!isTelephoneValid($new_value)) {
+                                    echo "<div class='error-message'>please write a valid (telephone)</div>";
+                                } else if (clientExistsByTelephone($new_value)) {
+                                    echo "<div class='error-message'>telephone already exists</div>";
+                                } else {
+                                    updateTelephone($id, $new_value);
+                                }
+                                break;
                         }
                     }
                 }
             } catch (PDOException $e) {
                 error_log("update error: $e");
+                echo "<div class='error-message'> 500 internal server error </div>";
             }
             ?>
         </form>
@@ -112,12 +151,19 @@
 
             try {
                 if ($_SERVER["REQUEST_METHOD"] = "POST" && isset($_POST["delete-client"])) {
-                    if ($_POST["delete_id"] != "") {
-                        $pdo->prepare("delete from client where id=?")->execute([$_POST["delete_id"]]);
+                    $id = trim($_POST["delete_id"]);
+
+                    if (!ctype_digit($id)) {
+                        echo "<div class='error-message'> id not a valid number</div>";
+                    } else if (!existsClient($id)) {
+                        echo "<div class='error-message'> user not exits </div>";
+                    } else {
+                        deleteClient($id);
                     }
                 }
             } catch (PDOException $e) {
                 error_log("dete error: $e");
+                echo "<div class='error-message'> user not exists, please validate ur input! </div>";
             }
             ?>
         </form>
@@ -132,14 +178,18 @@
             </tr>
             <?php
 
-            $data = $pdo->query("select * from client order by id desc;");
-            while ($clt = $data->fetch(PDO::FETCH_ASSOC)) {
-                echo "<tr>";
-                echo "<td>" . ($clt['id'] ?? '-') . "</td>";
-                echo "<td>" . ($clt['nom'] ?? '-') . "</td>";
-                echo "<td>" . ($clt['prenom'] ?? '-') . "</td>";
-                echo "<td>" . ($clt['telephone'] ?? '-') . "</td>";
-                echo "</tr>";
+            try {
+                $data = $pdo->query("select * from client order by id desc;");
+                while ($clt = $data->fetch(PDO::FETCH_ASSOC)) {
+                    echo "<tr>";
+                    echo "<td>" . ($clt['id'] ?? '-') . "</td>";
+                    echo "<td>" . htmlspecialchars($clt['nom'] ?? '-') . "</td>";
+                    echo "<td>" . htmlspecialchars($clt['prenom'] ?? '-') . "</td>";
+                    echo "<td>" . htmlspecialchars($clt['telephone'] ?? '-') . "</td>";
+                    echo "</tr>";
+                }
+            } catch (PDOException $e) {
+                echo "<div class='error-message'>500 internal server error </div>";
             }
             ?>
         </table>
