@@ -39,3 +39,10 @@ main {
   color: white;
   font-weight: bolder;
 }
+
+.success-message {
+  max-width: 15rem;
+  background-color: green;
+  color: white;
+  font-weight: bolder;
+}

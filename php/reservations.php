@@ -102,6 +102,7 @@
                         echo "<div class='error-message'>vehicule already reserved in this period</div>";
                     } else {
                         insertReservation($client_id, $vehicule_id, $date_debut, $date_fin, $prix, $caution, $statut);
+                        echo "<div class='success-message'>added successfully</div>";
                     }
                 }
             } catch (PDOException $e) {

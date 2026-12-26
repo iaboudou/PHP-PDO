@@ -67,6 +67,7 @@
                         echo "<div class='error-message'>cout not valid</div>";
                     } else {
                         insertEntretien($vehicule_id, $type, $date_prevue, $cout);
+                        echo "<div class='success-message'>added successfully</div>";
                     }
                 }
             } catch (PDOException $e) {

@@ -66,6 +66,7 @@
                         echo "<div class='error-message'>vehicule already exists</div>";
                     } else {
                         insertVehicule($immatriculation, $marque, $modele, $prix);
+                        echo "<div class='success-message'>added successfully</div>";
                     }
                 }
             } catch (PDOException $e) {

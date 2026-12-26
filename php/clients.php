@@ -60,6 +60,7 @@
                         echo "<div class='error-message'>client already exists</div>";
                     } else {
                         insertClinet($nom, $prenom, $tel);
+                        echo "<div class='success-message'>added successfully</div>";
                     }
                 }
             } catch (PDOException $e) {

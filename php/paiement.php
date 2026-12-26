@@ -73,6 +73,7 @@
                         echo "<div class='error-message'>mode not valid</div>";
                     } else {
                         insertPaiement($reservation_id, $date_paiement, $montant, $mode);
+                        echo "<div class='success-message'>added successfully</div>";
                     }
                 }
             } catch (PDOException $e) {
