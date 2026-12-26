@@ -210,3 +210,85 @@ function deleteVehicule(string $id)
 
 
 // reservation ------------------------------
+function isDateValid(string $date_debut): bool
+{
+    if (!preg_match("/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/", $date_debut) == 1) {
+        return false;
+    }
+
+    try {
+        new dateTime($date_debut);
+        return true;
+    } catch (Exception $e) {
+        return false;
+    }
+}
+
+function isPeriodValid(string $date_debut, string $date_fin)
+{
+    return $date_debut < $date_fin;
+}
+
+function isCautionValid(string $caution)
+{
+    if (!ctype_digit($caution)) {
+        return false;
+    }
+    $num = (int) $caution;
+    return $num >= 0 && $num <= 500000;
+}
+
+function isStatutValid($statut)
+{
+    return in_array($statut, ["en_attente", "confirmee", "en_cours", "terminee", "annulee"]);
+}
+
+function clientHasReservationOnDate(string $client_id, string $date_debut)
+{
+    $id_num = (int) $client_id;
+    $PDOStatement = db()->prepare("select * from reservation where date_debut=? and client_id=?;");
+    $PDOStatement->execute([$date_debut, $id_num]);
+    $val = $PDOStatement->fetch();
+    return !$val ? false : true;
+}
+
+function isVehiculeAvailable(string $vehicule_id, string $date_debut, string $date_fin)
+{
+    $id_num = (int) $vehicule_id;
+    $PDOStatement = db()->prepare("
+        select 1 from reservation
+        left join vehicule on vehicule.id = reservation.vehicule_id
+        where vehicule_id=?
+        and ?>date_debut and ?<date_fin and statut <> 'annulee'
+        ;
+    ");
+    $PDOStatement->execute([$id_num, $date_fin, $date_debut]);
+    $val = $PDOStatement->fetch();
+    return $val == false;
+}
+
+function insertReservation(string $client_id, string $vehicule_id, string $date_debut, string $date_fin, string $prix, string $caution, string $statut)
+{
+    $PDOStatement = db()->prepare("
+        insert into reservation
+        (client_id, vehicule_id, date_debut, date_fin, prix_jour_centimes, caution_centimes, statut)
+        values (?, ?, ?, ?, ?, ?, ?)
+    ");
+    $PDOStatement->execute([(int) $client_id, (int) $vehicule_id, $date_debut, $date_fin, (int) $prix, (int) $caution, $statut]);
+}
+
+function existsReservation(string $id)
+{
+    $num = (int) $id;
+    $PDOStatement = db()->prepare("select 1 from reservation where id=?");
+    $PDOStatement->execute([$num]);
+    $val = $PDOStatement->fetch();
+    return !$val ? false : true;
+}
+
+function updateStatut(string $id, string $new_statut)
+{
+    $num = (int) $id;
+    $PDOStatement = db()->prepare("update reservation set statut=? where id=?");
+    $PDOStatement->execute([$new_statut, $num]);
+}
