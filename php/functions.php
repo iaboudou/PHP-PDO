@@ -280,6 +280,9 @@ function insertReservation(string $client_id, string $vehicule_id, string $date_
 function existsReservation(string $id)
 {
     $num = (int) $id;
+    if ($num > 2147483647) {
+        return false;
+    }
     $PDOStatement = db()->prepare("select 1 from reservation where id=?");
     $PDOStatement->execute([$num]);
     $val = $PDOStatement->fetch();
@@ -293,8 +296,7 @@ function updateStatut(string $id, string $new_statut)
     $PDOStatement->execute([$new_statut, $num]);
 }
 
-// entretien
-
+// entretien ----------------------------------
 function isCoutValid(string $cout): bool
 {
     return ctype_digit($cout) !== false;
@@ -305,4 +307,36 @@ function insertEntretien(string $vehicule_id, string $type, string $date_prevue,
     $id_num = (int) $vehicule_id;
     $PDOStatement = db()->prepare("insert into entretien (vehicule_id, type, date_prevue, cout_centimes) values (?, ?, ?, ?)");
     $PDOStatement->execute([$id_num, $type, $date_prevue, (int) $cout]);
+}
+
+function isMontantValid(string $montant, string $reservation_id)
+{
+    $id_num = (int) $reservation_id;
+
+
+    // paiements already paied
+    $PDOStatement = db()->prepare("select SUM(montant_centimes) as t from paiement where reservation_id= ?;");
+    $PDOStatement->execute([$id_num]);
+    $total = $PDOStatement->fetch();
+
+
+    //
+    $PDOStatement = db()->prepare("select prix_jour_centimes * (date_fin - date_debut) as pt from reservation where id= ?;");
+    $PDOStatement->execute([$id_num]);
+
+    $val = $PDOStatement->fetch();
+
+    return (int) $montant > 0 && (int) $montant <= $val["pt"] - $total['t'];
+
+}
+
+function isModeValid(string $mode): bool
+{
+    return in_array($mode, ["especes", "carte", "virement"]);
+}
+
+function insertPaiement(string $reservation_id, string $date_paiement, string $montant, string $mode)
+{
+    $PDOStatement = db()->prepare("insert into paiement (reservation_id, date_paiement, montant_centimes, mode) values (?, ?, ?, ?)");
+    $PDOStatement->execute([(int) $reservation_id, $date_paiement, (int) $montant, $mode]);
 }
