@@ -292,3 +292,17 @@ function updateStatut(string $id, string $new_statut)
     $PDOStatement = db()->prepare("update reservation set statut=? where id=?");
     $PDOStatement->execute([$new_statut, $num]);
 }
+
+// entretien
+
+function isCoutValid(string $cout): bool
+{
+    return ctype_digit($cout) !== false;
+}
+
+function insertEntretien(string $vehicule_id, string $type, string $date_prevue, string $cout)
+{
+    $id_num = (int) $vehicule_id;
+    $PDOStatement = db()->prepare("insert into entretien (vehicule_id, type, date_prevue, cout_centimes) values (?, ?, ?, ?)");
+    $PDOStatement->execute([$id_num, $type, $date_prevue, (int) $cout]);
+}
