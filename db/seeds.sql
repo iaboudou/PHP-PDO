@@ -1,17 +1,17 @@
 -- client
 insert into
-    client (nom, prenom, telephone)
+    client (nom, prenom, telephone, email, ville, date_permis, source, remarque)
 values
-    ('El Amrani', 'Karim', '0612345601'),
-    ('Benali', 'Sara', '0623456702'),
-    ('Ouazzani', 'Mehdi', '0634567803'),
-    ('Haddou', 'Nadia', '0645678904'),
-    ('Martin', 'Julien', '0656789005'),
-    ('Ait Brahim', 'Youssra', '0667890106'),
-    ('Tahiri', 'Omar', '0678901207'),
-    ('Rahmouni', 'Imane', '0689012308'),
-    ('Garcia', 'Lucia', '0690123409'),
-    ('Bouzid', 'Anas', '0601234510');
+    ('El Amrani', 'Karim', '0612345601', 'karim.elamrani@exemple.ma', 'Nador', '2015-06-12', 'Facebook', null),
+    ('Benali', 'Sara', '0623456702', 'sara.benali@exemple.ma', 'Nador', '2019-03-04', 'bouche-a-oreille', null),
+    ('Ouazzani', 'Mehdi', '0634567803', 'mehdi.ouazzani@exemple.ma', 'Selouane', '2012-11-20', 'passage', null),
+    ('Haddou', 'Nadia', '0645678904', 'nadia.haddou@exemple.ma', 'Nador', '2020-09-15', 'Facebook', null),
+    ('Martin', 'Julien', '0656789005', 'julien.martin@exemple.fr', 'Lyon', '2010-01-08', 'Booking', null),
+    ('Ait Brahim', 'Youssra', '0667890106', 'youssra.aitbrahim@exemple.ma', 'Zaio', '2018-07-30', 'bouche-a-oreille', null),
+    ('Tahiri', 'Omar', '0678901207', 'omar.tahiri@exemple.ma', 'Nador', '2016-05-22', 'passage', 'bon client'),
+    ('Rahmouni', 'Imane', '0689012308', 'imane.rahmouni@exemple.ma', 'Al Hoceima', '2021-02-11', 'Instagram', null),
+    ('Garcia', 'Lucia', '0690123409', 'lucia.garcia@exemple.es', 'Malaga', '2014-10-03', 'Booking', 'visiteuse MRE amie'),
+    ('Bouzid', 'Anas', '0601234510', 'anas.bouzid@exemple.ma', 'Nador', '2022-12-01', 'Facebook', 'jamais loue');
 
 -- vehicule
 insert into
@@ -19,56 +19,60 @@ insert into
         immatriculation,
         marque,
         modele,
-        prix_jour_centimes
+        prix_jour_centimes,
+        annee,
+        carburant,
+        couleur,
+        kilometrage
     )
 values
-    ('48213-A-6', 'Dacia', 'Logan', 25000),
-    ('51877-B-6', 'Renault', 'Clio 5', 30000),
-    ('60342-A-6', 'Peugeot', '208', 35000),
-    ('37129-D-6', 'Hyundai', 'Accent', 28000),
-    ('55901-B-6', 'Dacia', 'Duster', 45000),
-    ('62458-A-6', 'Toyota', 'Corolla Hybride', 60000);
+    ('48213-A-6', 'Dacia', 'Logan', 25000, 2021, 'diesel', 'blanc', 45200),
+    ('51877-B-6', 'Renault', 'Clio 5', 30000, 2022, 'essence', 'gris', 31800),
+    ('60342-A-6', 'Peugeot', '208', 35000, 2023, 'essence', 'rouge', 18900),
+    ('37129-D-6', 'Hyundai', 'Accent', 28000, 2020, 'diesel', 'noir', 78400),
+    ('55901-B-6', 'Dacia', 'Duster', 45000, 2022, 'diesel', 'bleu', 40150),
+    ('62458-A-6', 'Toyota', 'Corolla Hybride', 60000, 2024, 'hybride', 'blanc', 9600);
 
 -- entretien
 insert into
-    entretien (vehicule_id, type, date_prevue, cout_centimes)
+    entretien (vehicule_id, type, date_prevue, cout_centimes, date_realisee, detail)
 values
-    (1, 'vidange', '2026-09-20', 45000),
-    (4, 'pneus', '2026-10-05', 180000),
-    (6, 'revision', '2026-10-28', 120000),
-    (5, 'freins', '2026-11-05', 65000),
-    (2, 'vidange', '2026-11-18', 40000),
-    (3, 'controle technique', '2026-12-28', 30000),
-    (4, 'courroie distribution', '2027-01-08', 250000),
-    (1, 'vidange', '2027-01-02', 45000);
+    (1, 'vidange', '2026-09-20', 45000, '2026-09-20', '46000 km'),
+    (4, 'pneus', '2026-10-05', 180000, '2026-10-06', 'Michelin x4'),
+    (6, 'revision', '2026-10-28', 120000, '2026-10-29', null),
+    (5, 'freins', '2026-11-05', 65000, '2026-11-05', 'plaquettes AV'),
+    (2, 'vidange', '2026-11-18', 40000, '2026-11-18', null),
+    (3, 'controle technique', '2026-12-28', 30000, null, null),
+    (4, 'courroie distribution', '2027-01-08', 250000, null, 'urgent avant 80000 km'),
+    (1, 'vidange', '2027-01-02', 45000, null, null);
 
 -- reservation
 insert into reservation (
-    client_id, vehicule_id, date_debut, date_fin, prix_jour_centimes, caution_centimes, statut
+    client_id, vehicule_id, date_debut, date_fin, prix_jour_centimes, caution_centimes, statut, note
     ) 
 values
-    (1, 1, '2026-09-05', '2026-09-08', 25000, 200000, 'terminee'),
-    (5, 6, '2026-09-10', '2026-09-20', 60000, 500000, 'terminee'),
-    (2, 2, '2026-09-12', '2026-09-14', 30000, 150000, 'terminee'),
-    (7, 5, '2026-09-18', '2026-09-25', 45000, 300000, 'terminee'),
-    (3, 4, '2026-09-28', '2026-10-01', 28000, 0, 'terminee'),
-    (9, 3, '2026-10-02', '2026-10-12', 35000, 250000, 'terminee'),
-    (1, 2, '2026-10-10', '2026-10-12', 30000, 150000, 'terminee'),
-    (4, 1, '2026-10-15', '2026-10-18', 25000, 200000, 'annulee'),
-    (7, 6, '2026-10-20', '2026-10-23', 60000, 400000, 'terminee'),
-    (6, 5, '2026-10-28', '2026-11-02', 45000, 300000, 'terminee'),
-    (8, 3, '2026-11-05', '2026-11-07', 35000, 200000, 'terminee'),
-    (2, 4, '2026-11-10', '2026-11-15', 28000, 150000, 'terminee'),
-    (7, 1, '2026-11-14', '2026-11-16', 25000, 200000, 'terminee'),
-    (1, 6, '2026-11-20', '2026-11-24', 60000, 400000, 'terminee'),
-    (5, 5, '2026-12-01', '2026-12-05', 45000, 300000, 'annulee'),
-    (3, 3, '2026-12-10', '2026-12-18', 35000, 200000, 'en_cours'),
-    (4, 1, '2026-12-12', '2026-12-20', 25000, 200000, 'en_cours'),
-    (6, 2, '2026-12-19', '2026-12-22', 30000, 150000, 'confirmee'),
-    (9, 6, '2026-12-23', '2027-01-03', 60000, 500000, 'confirmee'),
-    (8, 4, '2026-12-26', '2026-12-28', 28000, 150000, 'en_attente'),
-    (7, 5, '2027-01-05', '2027-01-09', 45000, 300000, 'en_attente'),
-    (2, 1, '2027-01-15', '2027-01-17', 25000, 200000, 'confirmee');
+    (1, 1, '2026-09-05', '2026-09-08', 25000, 200000, 'terminee', null),
+    (5, 6, '2026-09-10', '2026-09-20', 60000, 500000, 'terminee', 'vacances'),
+    (2, 2, '2026-09-12', '2026-09-14', 30000, 150000, 'terminee', null),
+    (7, 5, '2026-09-18', '2026-09-25', 45000, 300000, 'terminee', null),
+    (3, 4, '2026-09-28', '2026-10-01', 28000, 0, 'terminee', 'client connu, sans caution'),
+    (9, 3, '2026-10-02', '2026-10-12', 35000, 250000, 'terminee', null),
+    (1, 2, '2026-10-10', '2026-10-12', 30000, 150000, 'terminee', null),
+    (4, 1, '2026-10-15', '2026-10-18', 25000, 200000, 'annulee', 'annule la veille'),
+    (7, 6, '2026-10-20', '2026-10-23', 60000, 400000, 'terminee', null),
+    (6, 5, '2026-10-28', '2026-11-02', 45000, 300000, 'terminee', null),
+    (8, 3, '2026-11-05', '2026-11-07', 35000, 200000, 'terminee', null),
+    (2, 4, '2026-11-10', '2026-11-15', 28000, 150000, 'terminee', null),
+    (7, 1, '2026-11-14', '2026-11-16', 25000, 200000, 'terminee', null),
+    (1, 6, '2026-11-20', '2026-11-24', 60000, 400000, 'terminee', null),
+    (5, 5, '2026-12-01', '2026-12-05', 45000, 300000, 'annulee', 'vol annule'),
+    (3, 3, '2026-12-10', '2026-12-18', 35000, 200000, 'en_cours', null),
+    (4, 1, '2026-12-12', '2026-12-20', 25000, 200000, 'en_cours', null),
+    (6, 2, '2026-12-19', '2026-12-22', 30000, 150000, 'confirmee', null),
+    (9, 6, '2026-12-23', '2027-01-03', 60000, 500000, 'confirmee', 'fetes'),
+    (8, 4, '2026-12-26', '2026-12-28', 28000, 150000, 'en_attente', 'attend virement'),
+    (7, 5, '2027-01-05', '2027-01-09', 45000, 300000, 'en_attente', null),
+    (2, 1, '2027-01-15', '2027-01-17', 25000, 200000, 'confirmee', null);
 
 
 -- paiement

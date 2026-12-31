@@ -3,7 +3,12 @@ create table
         id integer primary key generated always as identity,
         nom varchar(50) not null,
         prenom varchar(50) not null,
-        telephone varchar(50) not null unique
+        telephone varchar(50) not null unique,
+        email varchar(100),
+        ville varchar(50),
+        date_permis date,
+        source varchar(50),
+        remarque varchar(255)
     );
 
 create table
@@ -12,7 +17,11 @@ create table
         immatriculation varchar(50) not null unique,
         marque varchar(50) not null,
         modele varchar(50) not null,
-        prix_jour_centimes integer not null check (prix_jour_centimes between 20000 and 80000)
+        prix_jour_centimes integer not null check (prix_jour_centimes between 20000 and 80000),
+        annee integer,
+        carburant varchar(50),
+        couleur varchar(50),
+        kilometrage integer
     );
 
 create table
@@ -21,7 +30,9 @@ create table
         vehicule_id integer references vehicule (id) on delete cascade not null,
         type varchar(50) not null,
         date_prevue date not null,
-        cout_centimes integer check (cout_centimes >= 0) default 0 not null
+        cout_centimes integer check (cout_centimes >= 0) default 0 not null,
+        date_realisee date,
+        detail varchar(255)
     );
 
 create table
@@ -42,6 +53,7 @@ create table
                 'annulee'
             )
         ),
+        note varchar(255),
         unique (client_id, date_debut)
     );
 
